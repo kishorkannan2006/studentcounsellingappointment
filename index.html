@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Counselling System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <h2 class="logo">🎓 Counselling</h2>
+      <ul class="menu">
+        <!-- Home -->
+        <li class="menu-item">
+          <a href="#">🏠 Home</a>
+          <ul class="submenu">
+            <li><a href="#">Dashboard / Overview</a></li>
+            <li><a href="#">Announcements or Notices</a></li>
+            <li><a href="#">Upcoming Appointments Summary</a></li>
+          </ul>
+        </li>
+
+        <!-- Appointments -->
+        <li class="menu-item">
+          <a href="#">📅 Appointments</a>
+          <ul class="submenu">
+            <li><a href="#">Book New Appointment</a></li>
+            <li><a href="#">View / Manage Appointments</a></li>
+            <li><a href="#">Cancel or Reschedule</a></li>
+            <li><a href="#">Appointment History</a></li>
+          </ul>
+        </li>
+
+        <!-- Counsellors -->
+        <li class="menu-item">
+          <a href="#">🧑‍🏫 Counsellors</a>
+          <ul class="submenu">
+            <li><a href="#">View Available Counsellors</a></li>
+            <li><a href="#">Counsellor Profiles</a></li>
+            <li><a href="#">Specializations / Expertise Areas</a></li>
+            <li><a href="#">Contact Counsellor</a></li>
+          </ul>
+        </li>
+
+        <!-- Students -->
+        <li class="menu-item">
+          <a href="#">👨‍🎓 Students</a>
+          <ul class="submenu">
+            <li><a href="#">Student Profile</a></li>
+            <li><a href="#">Edit Personal Information</a></li>
+            <li><a href="#">View Counselling Records</a></li>
+            <li><a href="#">Feedback / Reports</a></li>
+          </ul>
+        </li>
+
+        <!-- Counselling Services -->
+        <li class="menu-item">
+          <a href="#">💼 Counselling Services</a>
+          <ul class="submenu">
+            <li><a href="#">Academic Counselling</a></li>
+            <li><a href="#">Career Guidance</a></li>
+            <li><a href="#">Mental Health Support</a></li>
+            <li><a href="#">Personal Development</a></li>
+          </ul>
+        </li>
+
+        <!-- Notifications -->
+        <li class="menu-item">
+          <a href="#">🔔 Notifications</a>
+          <ul class="submenu">
+            <li><a href="#">Appointment Reminders</a></li>
+            <li><a href="#">Counsellor Updates</a></li>
+            <li><a href="#">System Messages</a></li>
+          </ul>
+        </li>
+
+        <!-- Reports -->
+        <li class="menu-item">
+          <a href="#">📊 Reports</a>
+          <ul class="submenu">
+            <li><a href="#">Appointment Statistics</a></li>
+            <li><a href="#">Student Attendance</a></li>
+            <li><a href="#">Counsellor Activity</a></li>
+            <li><a href="#">Feedback Analysis</a></li>
+          </ul>
+        </li>
+
+        <!-- Help / Support -->
+        <li class="menu-item">
+          <a href="#">❓ Help / Support</a>
+          <ul class="submenu">
+            <li><a href="#">FAQs</a></li>
+            <li><a href="#">User Guide</a></li>
+            <li><a href="#">Contact Admin</a></li>
+          </ul>
+        </li>
+
+        <!-- Logout -->
+        <li class="menu-item">
+          <a href="#" onclick="logout()">🚪 Logout / Exit</a>
+          <ul class="submenu">
+            <li><a href="#" onclick="logout()">Sign Out</a></li>
+            <li><a href="#" onclick="logout()">Exit Application</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Main content -->
+    <section class="main-content">
+      <h1>Welcome, Admin!</h1>
+      <p>Use the sidebar to manage appointments, counsellors, and students.</p>
+    </section>
+  </div>
+
+  <script>
+    // Sidebar dropdown toggle
+    document.querySelectorAll('.menu-item > a').forEach(item => {
+      item.addEventListener('click', e => {
+        e.preventDefault();
+        const parent = item.parentElement;
+        parent.classList.toggle('open');
+      });
+    });
+
+    // Logout handler
+    function logout() {
+      alert("Logging out...");
+      window.location.href = "login.html";
+    }
+  </script>
+</body>
+</html>

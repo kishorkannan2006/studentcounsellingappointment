@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Details</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="center-wrap">
+    <div class="form-card">
+      <h2 style="text-align:center;color:var(--accent);margin-bottom:14px">Student Details</h2>
+
+      <form id="detailsForm" enctype="multipart/form-data">
+        <label>Student ID</label>
+        <input id="sd_id" class="input" placeholder="e.g. S001" required>
+
+        <label>Full name</label>
+        <input id="sd_name" class="input" required>
+
+        <label>Email</label>
+        <input id="sd_email" type="email" class="input" required>
+
+        <label>Mobile</label>
+        <input id="sd_mobile" type="tel" class="input" maxlength="10" pattern="[0-9]{10}" required>
+
+        <label>Department</label>
+        <select id="sd_dept" class="input" required>
+          <option value="">Select department</option>
+          <option>CSE</option><option>ECE</option><option>EEE</option><option>AIDS</option>
+          <option>AIML</option><option>IT</option><option>MECH</option><option>CSBS</option>
+        </select>
+
+        <label>Section</label>
+        <select id="sd_section" class="input" required>
+          <option value="">Select section</option>
+          <option>A</option><option>B</option><option>C</option><option>D</option>
+          <option>E</option><option>F</option><option>G</option><option>H</option>
+        </select>
+
+        <label>Date of Birth</label>
+        <input id="sd_dob" type="date" class="input" required>
+
+        <label>Passport Photo (3.5cm x 4.5cm) up to 5MB</label>
+        <input id="sd_photo" type="file" accept="image/*" class="input">
+        <img id="photoPreview" src="images/default-photo.png" alt="preview" style="width:100px;height:120px;border-radius:6px;display:block;margin:10px 0">
+
+        <div style="display:flex;gap:10px">
+          <button id="saveBtn" class="btn" type="button">Save Details</button>
+          <button id="nextBtn" class="btn" type="button" style="background:#00b894">Save & Next</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+/* ensure student logged in */
+const sess = sessionStorage.getItem('studentLoggedIn');
+if(!sess){
+  alert('Please login/sign up first.');
+  window.location.href = 'index.html';
+}
+
+// load currentStudent if exists
+let current = JSON.parse(sessionStorage.getItem('currentStudent')) || null;
+if(current){
+  // prefill name/email if present
+  document.getElementById('sd_name').value = current.name || '';
+  document.getElementById('sd_email').value = current.email || '';
+  document.getElementById('sd_mobile').value = current.mobile || '';
+  document.getElementById('sd_dob').value = current.dob || '';
+}
+
+/* photo preview */
+document.getElementById('sd_photo').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  if(file.size > 5*1024*1024){ alert('File > 5MB'); e.target.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = function(evt){
+    document.getElementById('photoPreview').src = evt.target.result;
+    // keep base64 in session temporarily
+    sessionStorage.setItem('studentPhotoPreview', evt.target.result);
+  };
+  reader.readAsDataURL(file);
+});
+
+/* save details function */
+function saveDetails(thenNext=false){
+  const id = document.getElementById('sd_id').value.trim();
+  const name = document.getElementById('sd_name').value.trim();
+  const email = document.getElementById('sd_email').value.trim();
+  const mobile = document.getElementById('sd_mobile').value.trim();
+  const dept = document.getElementById('sd_dept').value;
+  const section = document.getElementById('sd_section').value;
+  const dob = document.getElementById('sd_dob').value;
+  const photo = sessionStorage.getItem('studentPhotoPreview') || '';
+
+  if(!id || !name || !email || !mobile || !dept || !section || !dob){
+    alert('Please fill all required fields.');
+    return;
+  }
+
+  // update current student object and store back to students list
+  let students = JSON.parse(localStorage.getItem('students')) || [];
+
+  // find by username if exists (current came from signup)
+  const cur = JSON.parse(sessionStorage.getItem('currentStudent')) || {};
+  const username = cur.username || (cur && cur.username) || '';
+
+  // update stored student (if exists) else push (keeps one source)
+  let foundIndex = students.findIndex(s => s.username === username);
+  const updated = {
+    username: username || ('u'+Date.now()),
+    name,email,mobile,dob,department:dept,section,id,password: cur.password || ''
+  };
+  updated.photo = photo;
+
+  if(foundIndex >= 0){
+    students[foundIndex] = Object.assign(students[foundIndex], updated);
+  } else {
+    students.push(updated);
+  }
+  localStorage.setItem('students', JSON.stringify(students));
+  // update session currentStudent
+  sessionStorage.setItem('currentStudent', JSON.stringify(updated));
+  alert('Details saved successfully.');
+
+  if(thenNext) window.location.href = 'dashboard.html';
+}
+
+document.getElementById('saveBtn').addEventListener('click', ()=> saveDetails(false));
+document.getElementById('nextBtn').addEventListener('click', ()=> saveDetails(true));
+</script>
+</body>
+</html>

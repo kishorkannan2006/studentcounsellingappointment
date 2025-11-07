@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard - Student Counselling</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+  // require student logged in
+  if(!sessionStorage.getItem('studentLoggedIn')){
+    window.location.href = 'index.html';
+  }
+</script>
+
+<div class="app">
+  <div class="sidebar">
+    <h2>Dashboard</h2>
+    <a href="#" class="active" onclick="openSection('home')">🏠 Home</a>
+    <a href="#" onclick="openSection('student')">🎓 Student Details</a>
+    <a href="#" onclick="openSection('counsellor')">👩‍🏫 Counsellor Details</a>
+    <a href="#" onclick="openSection('booking')">📅 Booking</a>
+    <a href="#" onclick="openSection('feedback')">💬 Feedback</a>
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="main">
+    <div id="home" class="card-white">
+      <h3>Welcome</h3>
+      <p>Use the side menu to view your details, counsellors, and book appointments.</p>
+    </div>
+
+    <div id="student" class="card-white" style="display:none">
+      <h3>Student Details</h3>
+      <div class="profile">
+        <img id="dashPhoto" src="images/default-photo.png" alt="photo">
+        <div class="details">
+          <p><strong>Name:</strong> <span id="dashName"></span></p>
+          <p><strong>ID:</strong> <span id="dashId"></span></p>
+          <p><strong>Email:</strong> <span id="dashEmail"></span></p>
+          <p><strong>Mobile:</strong> <span id="dashMobile"></span></p>
+          <p><strong>Department:</strong> <span id="dashDept"></span></p>
+          <p><strong>Section:</strong> <span id="dashSection"></span></p>
+        </div>
+      </div>
+    </div>
+
+    <div id="counsellor" class="card-white" style="display:none">
+      <h3>Counsellor Details</h3>
+      <table id="cTable">
+        <thead>
+          <tr><th>#</th><th>Name</th><th>Slot 1</th><th>Slot 2</th><th>Slot 3</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div id="booking" class="card-white" style="display:none">
+      <h3>My Booking</h3>
+      <div id="myBooking">No bookings yet.</div>
+    </div>
+
+    <div id="feedback" class="card-white" style="display:none">
+      <h3>Feedback</h3>
+      <p>Feedback form (you can implement as needed).</p>
+    </div>
+  </div>
+</div>
+
+<!-- booking modal -->
+<div id="bookModal" class="modal">
+  <div class="box">
+    <h4 id="modalCounsellor">Book</h4>
+    <p>Select slot:</p>
+    <select id="slotSelect" style="width:100%;padding:8px;border-radius:6px"></select>
+    <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+      <button onclick="confirmBooking()" class="small-btn" style="background:var(--accent)">Confirm</button>
+      <button onclick="closeModal()" class="small-btn" style="background:#ddd;color:#000">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Data: counsellors and schedule pulled from admin schedule, fallback defaults */
+const counsellorsDefault = [
+  { name: "Dr. Priya" },
+  { name: "Mr. Rajesh" },
+  { name: "Ms. Anitha" },
+  { name: "Dr. Karthik" },
+  { name: "Mrs. Meena" },
+  { name: "Mr. Vignesh" },
+  { name: "Dr. Rekha" },
+  { name: "Mr. Surya" },
+];
+
+// Helper to convert stored slot time (12-hr strings) to display
+function loadCounsellorSchedule(){
+  const stored = JSON.parse(localStorage.getItem('counsellorSchedule12'));
+  if(!stored) {
+    // create default schedule (3 slots each)
+    const defaultSlots = [
+      [{start:'08:00 AM', end:'09:00 AM'},{start:'10:00 AM',end:'11:00 AM'},{start:'12:00 PM',end:'01:00 PM'}],
+      [{start:'08:00 AM', end:'09:00 AM'},{start:'10:00 AM',end:'11:00 AM'},{start:'12:00 PM',end:'01:00 PM'}],
+      [{start:'08:00 AM', end:'09:00 AM'},{start:'10:00 AM',end:'11:00 AM'},{start:'12:00 PM',end:'01:00 PM'}],
+      [{start:'08:00 AM', end:'09:00 AM'},{start:'10:00 AM',end:'11:00 AM'},{start:'12:00 PM',end:'01:00 PM'}],
+      [{start:'08:00 AM', end:'09:00 AM'},{start:'10:00 AM',end:'11:00 AM'},{start:'12:00 PM',end:'01:00 PM'}],
+      [{start:'08:00 AM', end:'09:00 AM'},{start:'10:00 AM',end:'11:00 AM'},{start:'12:00 PM',end:'01:00 PM'}],
+      [{start:'08:00 AM', end:'09:00 AM'},{start:'10:00 AM',end:'11:00 AM'},{start:'12:00 PM',end:'01:00 PM'}],
+      [{start:'08:00 AM', end:'09:00 AM'},{start:'10:00 AM',end:'11:00 AM'},{start:'12:00 PM',end:'01:00 PM'}]
+    ];
+    const arr = counsellorsDefault.map((c,i)=>({ name:c.name, slots:defaultSlots[i], status: 'Available'}));
+    localStorage.setItem('counsellorSchedule12', JSON.stringify(arr));
+    return arr;
+  } else {
+    return stored;
+  }
+}
+
+let schedule = loadCounsellorSchedule();
+let selectedBooking = null;
+
+/* show student info */
+const student = JSON.parse(sessionStorage.getItem('currentStudent')) || {};
+function showStudent(){
+  document.getElementById('dashName').innerText = student.name || '';
+  document.getElementById('dashEmail').innerText = student.email || '';
+  document.getElementById('dashId').innerText = student.id || '';
+  document.getElementById('dashMobile').innerText = student.mobile || '';
+  document.getElementById('dashDept').innerText = student.department || '';
+  document.getElementById('dashSection').innerText = student.section || '';
+  if(student.photo) document.getElementById('dashPhoto').src = student.photo;
+}
+showStudent();
+
+/* build counsellor table */
+function populateCounsellors(){
+  const tbody = document.querySelector('#cTable tbody');
+  tbody.innerHTML = '';
+  schedule.forEach((c,i)=>{
+    const tr = document.createElement('tr');
+    const slotText = (s)=> `${s.start} - ${s.end}`;
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td>${c.name}</td>
+      <td>${slotText(c.slots[0])}</td>
+      <td>${slotText(c.slots[1])}</td>
+      <td>${slotText(c.slots[2])}</td>
+      <td>${c.status}</td>
+      <td>${c.status==='Available'? `<button onclick="openBooking(${i})" class="small-btn" style="background:var(--accent)">Book</button>`:'—'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+populateCounsellors();
+
+/* booking modal */
+function openBooking(index){
+  selectedBooking = index;
+  const sel = document.getElementById('slotSelect');
+  sel.innerHTML = '';
+  const slots = schedule[index].slots;
+  slots.forEach((s,si)=>{
+    const opt = document.createElement('option');
+    opt.value = si;
+    opt.textContent = `${s.start} - ${s.end}`;
+    sel.appendChild(opt);
+  });
+  document.getElementById('modalCounsellor').innerText = 'Book: ' + schedule[index].name;
+  document.getElementById('bookModal').style.display = 'flex';
+}
+function closeModal(){ document.getElementById('bookModal').style.display='none'; selectedBooking=null; }
+
+function confirmBooking(){
+  if(selectedBooking === null) return;
+  const slotIndex = document.getElementById('slotSelect').value;
+  const booking = {
+    studentUsername: student.username,
+    studentName: student.name,
+    counsellor: schedule[selectedBooking].name,
+    slot: schedule[selectedBooking].slots[slotIndex]
+  };
+  // save in localStorage bookings array
+  const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+  bookings.push(booking);
+  localStorage.setItem('bookings', JSON.stringify(bookings));
+  alert('Booking confirmed for ' + booking.counsellor + ' at ' + booking.slot.start + ' - ' + booking.slot.end);
+  closeModal();
+  // update My Booking area
+  loadMyBooking();
+}
+
+/* load student's booking */
+function loadMyBooking(){
+  const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+  const mine = bookings.filter(b => b.studentUsername === (student.username));
+  const container = document.getElementById('myBooking');
+  if(mine.length ===0) { container.innerText = 'No bookings yet.'; return; }
+  container.innerHTML = mine.map(m=> `<div style="padding:8px;border-bottom:1px solid #eee">
+    <strong>${m.counsellor}</strong><div>${m.slot.start} - ${m.slot.end}</div></div>`).join('');
+}
+loadMyBooking();
+
+function openSection(id){
+  ['home','student','counsellor','booking','feedback'].forEach(s => document.getElementById(s).style.display = (s===id? 'block' : 'none'));
+  // mark sidebar active
+  document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+  const links = Array.from(document.querySelectorAll('.sidebar a')).find(a=> a.getAttribute('onclick') && a.getAttribute('onclick').includes(id));
+  if(links) links.classList.add('active');
+}
+function logout(){
+  sessionStorage.clear();
+  window.location.href = 'index.html';
+}
+</script>
+</body>
+</html>

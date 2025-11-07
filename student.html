@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="student-container">
+    <h2>🎓 Student Dashboard</h2>
+    <p id="welcomeText"></p>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <script>
+    // Show logged-in student's name
+    const studentName = localStorage.getItem("loggedStudent");
+    document.getElementById("welcomeText").textContent = 
+      "Welcome, " + (studentName || "Student") + "!";
+
+    function logout() {
+      alert("You have logged out.");
+      localStorage.removeItem("loggedStudent");
+      window.location.href = "login.html";
+    }
+  </script>
+</body>
+</html>

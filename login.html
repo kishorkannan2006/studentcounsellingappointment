@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Counselling System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+  <div class="login-container">
+    <h2>🎓 Counselling System Login</h2>
+
+    <form onsubmit="return false;">
+      <label>Username</label>
+      <input type="text" id="username" placeholder="Enter Username" required>
+
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter Password" required>
+
+      <label>Role</label>
+      <select id="role">
+        <option value="student">Student</option>
+        <option value="admin">Admin</option>
+      </select>
+
+      <button onclick="loginUser()">Login</button>
+    </form>
+  </div>
+
+  <script>
+    // Sample student data (you’ll later replace this with real backend validation)
+    const students = [
+      { username: "student1", password: "pass1" },
+      { username: "student2", password: "pass2" },
+      { username: "student3", password: "pass3" },
+    ];
+
+    function loginUser() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const role = document.getElementById('role').value;
+
+      // Fixed admin login
+      const ADMIN_USER = "admin";
+      const ADMIN_PASS = "1234";
+
+      if (role === "admin") {
+        if (username === ADMIN_USER && password === ADMIN_PASS) {
+          alert("✅ Admin login successful!");
+          window.location.href = "index.html"; // Admin dashboard
+        } else {
+          alert("❌ Invalid admin credentials!");
+        }
+      } else if (role === "student") {
+        // Check if student exists in the list
+        const found = students.find(
+          s => s.username === username && s.password === password
+        );
+
+        if (found) {
+          alert("✅ Student login successful!");
+          // Store student username temporarily
+          localStorage.setItem("loggedStudent", username);
+          window.location.href = "student.html"; // Student dashboard
+        } else {
+          alert("❌ Invalid student credentials!");
+        }
+      }
+    }
+  </script>
+</body>
+</html>

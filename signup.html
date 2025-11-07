@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sign Up - Student Counselling</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="center-wrap">
+    <div class="signup-card">
+      <h2 style="text-align:center;color:var(--accent);margin-bottom:14px">Student Sign Up</h2>
+
+      <form id="signupForm">
+        <label>Full name</label>
+        <input id="su_name" class="input" required>
+
+        <label>Email</label>
+        <input id="su_email" type="email" class="input" required>
+
+        <label>Username</label>
+        <input id="su_user" class="input" required>
+
+        <label>Mobile (10 digits)</label>
+        <input id="su_mobile" class="input" maxlength="10" pattern="[0-9]{10}" required>
+
+        <label>Date of Birth</label>
+        <input id="su_dob" type="date" class="input" required>
+
+        <label>Password</label>
+        <input id="su_pass" type="password" class="input" required>
+
+        <label>Confirm password</label>
+        <input id="su_confirm" type="password" class="input" required>
+
+        <button class="btn" type="submit">Sign Up</button>
+      </form>
+
+      <p style="color:#ddd;text-align:center;margin-top:12px">Already have account? <a href="index.html" style="color:var(--accent)">Login</a></p>
+    </div>
+  </div>
+
+<script>
+document.getElementById('signupForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const name = document.getElementById('su_name').value.trim();
+  const email = document.getElementById('su_email').value.trim();
+  const username = document.getElementById('su_user').value.trim();
+  const mobile = document.getElementById('su_mobile').value.trim();
+  const dob = document.getElementById('su_dob').value;
+  const pass = document.getElementById('su_pass').value;
+  const conf = document.getElementById('su_confirm').value;
+
+  if(pass !== conf){ alert('Passwords do not match'); return; }
+
+  const students = JSON.parse(localStorage.getItem('students')) || [];
+  // Optional: check duplicate username
+  if(students.some(s=> s.username === username)){
+    alert('Username already taken. Choose another.');
+    return;
+  }
+
+  const newStudent = { name,email,username,mobile,dob,password:pass,photo:'' };
+  students.push(newStudent);
+  localStorage.setItem('students', JSON.stringify(students));
+
+  // set session and go to student details for filling remaining info
+  sessionStorage.setItem('studentLoggedIn','true');
+  sessionStorage.setItem('currentStudent', JSON.stringify(newStudent));
+
+  alert('Signed up successfully — continue to fill student details.');
+  window.location.href = 'studentdetails.html';
+});
+</script>
+</body>
+</html>

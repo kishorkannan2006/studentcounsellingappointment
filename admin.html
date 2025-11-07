@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Admin - Schedule</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+  if(!sessionStorage.getItem('adminLoggedIn')) window.location.href = 'index.html';
+</script>
+
+<div class="navbar" style="background:#111;padding:12px 22px;color:#fff">
+  <h2 style="margin:0;color:var(--accent)">Admin - Schedules</h2>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+  <h3>Set 3 slots per counsellor (1 hour each) — 8:00 AM to 3:00 PM</h3>
+  <table>
+    <thead><tr><th>#</th><th>Counsellor</th><th>Slot 1</th><th>Slot 2</th><th>Slot 3</th><th>Status</th></tr></thead>
+    <tbody id="adminTable"></tbody>
+  </table>
+  <button class="save-btn" onclick="saveAll()">Save Schedule</button>
+</div>
+
+<script>
+const counsellors = [
+  "Dr. Priya","Mr. Rajesh","Ms. Anitha","Dr. Karthik","Mrs. Meena","Mr. Vignesh","Dr. Rekha","Mr. Surya"
+];
+const timeOptions = ["08:00 AM","09:00 AM","10:00 AM","11:00 AM","12:00 PM","01:00 PM","02:00 PM","03:00 PM"];
+
+function makeSelect(id, selected){
+  let s = `<select id="${id}">`;
+  timeOptions.forEach(t => s += `<option value="${t}" ${t===selected?'selected':''}>${t}</option>`);
+  s += '</select>';
+  return s;
+}
+
+function loadAdminTable(){
+  const saved = JSON.parse(localStorage.getItem('counsellorSchedule12')) || null;
+  const tbody = document.getElementById('adminTable');
+  tbody.innerHTML = '';
+  counsellors.forEach((name,i)=>{
+    const existing = (saved && saved[i]) ? saved[i] : {
+      name, slots:[{start:'08:00 AM',end:'09:00 AM'},{start:'10:00 AM',end:'11:00 AM'},{start:'12:00 PM',end:'01:00 PM'}], status:'Available'
+    };
+    const row = document.createElement('tr');
+    row.innerHTML = `<td>${i+1}</td>
+      <td>${name}</td>
+      <td>${makeSelect('s1s'+i, existing.slots[0].start)} - ${makeSelect('s1e'+i, existing.slots[0].end)}</td>
+      <td>${makeSelect('s2s'+i, existing.slots[1].start)} - ${makeSelect('s2e'+i, existing.slots[1].end)}</td>
+      <td>${makeSelect('s3s'+i, existing.slots[2].start)} - ${makeSelect('s3e'+i, existing.slots[2].end)}</td>
+      <td><select id="status${i}"><option ${existing.status==='Available'?'selected':''}>Available</option><option ${existing.status==='Unavailable'?'selected':''}>Unavailable</option></select></td>`;
+    tbody.appendChild(row);
+  });
+}
+loadAdminTable();
+
+function saveAll(){
+  const arr = counsellors.map((name,i)=>({
+    name,
+    slots:[
+      {start: document.getElementById('s1s'+i).value, end: document.getElementById('s1e'+i).value},
+      {start: document.getElementById('s2s'+i).value, end: document.getElementById('s2e'+i).value},
+      {start: document.getElementById('s3s'+i).value, end: document.getElementById('s3e'+i).value},
+    ],
+    status: document.getElementById('status'+i).value
+  }));
+  // optional: validate each slot is 1 hour difference (simple check)
+  // convert 12-hour times to Date objects for same date
+  function to24(t){
+    // t like "01:00 PM"
+    const [time,ampm] = t.split(' ');
+    let [hh,mm] = time.split(':').map(Number);
+    if(ampm==='PM' && hh!==12) hh+=12;
+    if(ampm==='AM' && hh===12) hh=0;
+    return hh*60 + mm;
+  }
+  for(let i=0;i<arr.length;i++){
+    for(let s=0;s<3;s++){
+      const st = to24(arr[i].slots[s].start), ed = to24(arr[i].slots[s].end);
+      if(ed - st !== 60){ // enforce 1 hour duration
+        if(!confirm(`Slot ${s+1} for ${arr[i].name} is not 1 hour (start ${arr[i].slots[s].start} end ${arr[i].slots[s].end}). Save anyway?`)){
+          return;
+        }
+      }
+    }
+  }
+
+  localStorage.setItem('counsellorSchedule12', JSON.stringify(arr));
+  alert('Schedules saved.');
+}
+
+function logout(){ sessionStorage.removeItem('adminLoggedIn'); window.location.href='index.html'; }
+</script>
+</body>
+</html>
